@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>員工休假與排班系統 / Sistem Cuti &amp; Jadwal Karyawan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      background-color: #f1f5f9;
+    }
+    .sticky-col-1 { position: sticky; left: 0; z-index: 20; }
+    .sticky-col-2 { position: sticky; left: 110px; z-index: 20; }
+    .sticky-header-1 { position: sticky; left: 0; z-index: 30; }
+    .sticky-header-2 { position: sticky; left: 110px; z-index: 30; }
+    .table-scroll::-webkit-scrollbar { height: 8px; }
+    .table-scroll::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 4px; }
+    .table-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-teal-900 text-white shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-start sm:items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">員工休假申請與雲端即時排班表（濱江工務所）</h1>
+          <p class="text-xs sm:text-sm text-teal-200">Sistem Pengajuan Cuti &amp; Jadwal Real-Time Karyawan</p>
+        </div>
+        <!-- 雲端同步狀態指示燈 -->
+        <div class="flex items-center gap-2">
+          <div id="syncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-950/70 border border-teal-700 text-amber-300 whitespace-nowrap">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="syncText">連線中 / Menghubungkan...</span>
+          </div>
+          <button type="button" onclick="pullFromCloud(true)" title="立即重新同步雲端資料"
+            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-800 hover:bg-teal-700 text-teal-100 border border-teal-600 transition whitespace-nowrap">
+            ↻ 同步
+          </button>
+        </div>
+      </div>
+      <!-- 分頁切換按鈕 -->
+      <nav class="flex bg-teal-950/60 p-1 rounded-xl w-full sm:w-auto">
+        <button type="button" id="tabBtnForm" onclick="switchTab('form')"
+          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow">
+          休假申請 <span class="block sm:inline text-xs font-normal opacity-90">/ Pengajuan Cuti</span>
+        </button>
+        <button type="button" id="tabBtnSchedule" onclick="switchTab('schedule')"
+          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white">
+          排班休假總表 <span class="block sm:inline text-xs font-normal opacity-90">/
