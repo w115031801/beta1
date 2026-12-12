@@ -67,7 +67,7 @@
           <p class="text-xs text-slate-500 mt-1">送出後將即時同步至雲端，所有裝置的排班總表皆會立即更新。</p>
         </div>
 
-        <!-- 員工姓名與新增員工 -->
+        <!-- 員工姓名與新增/刪除員工 -->
         <div class="space-y-2">
           <label class="block text-sm font-semibold text-slate-700">
             員工姓名 / Nama Karyawan <span class="text-red-500">*</span>
@@ -76,10 +76,16 @@
             <select id="employeeSelect" onchange="onEmployeeChange()"
               class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none">
             </select>
-            <button type="button" id="btnToggleAddEmp" onclick="toggleAddEmployee()"
-              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-sm font-semibold border border-slate-300 transition whitespace-nowrap cursor-pointer">
-              + 新增員工 / Tambah
-            </button>
+            <div class="flex gap-2">
+              <button type="button" id="btnToggleAddEmp" onclick="toggleAddEmployee()"
+                class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-sm font-semibold border border-slate-300 transition whitespace-nowrap cursor-pointer">
+                + 新增員工 / Tambah
+              </button>
+              <button type="button" id="btnDeleteEmp" onclick="deleteSelectedEmployee()"
+                class="flex-1 sm:flex-initial px-3.5 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 active:bg-red-200 text-red-700 text-sm font-semibold border border-red-200 transition whitespace-nowrap cursor-pointer">
+                − 刪除員工 / Hapus
+              </button>
+            </div>
           </div>
 
           <!-- 新增員工輸入框 (預設隱藏) -->
@@ -98,7 +104,7 @@
               </button>
             </div>
           </div>
-          <!-- 新增員工專屬提示訊息 -->
+          <!-- 員工管理專屬提示訊息 -->
           <div id="empFeedback" class="hidden p-2.5 rounded-xl text-xs font-medium"></div>
         </div>
 
@@ -405,7 +411,7 @@
 
         if (data && typeof data === "object" && Object.keys(data).length > 0) {
           cloudState = {
-            employees: Array.isArray(data.employees) && data.employees.length > 0
+            employees: Array.isArray(data.employees)
               ? data.employees
               : [...DEFAULT_EMPLOYEES],
             schedules: data.schedules && typeof data.schedules === "object" ? data.schedules : {},
@@ -505,7 +511,7 @@
       } else {
         el.classList.add("bg-red-50", "text-red-800", "border", "border-red-200");
       }
-      setTimeout(() => { el.classList.add("hidden"); }, 4000);
+      setTimeout(() => { el.classList.add("hidden"); }, 4500);
     }
 
     window.toggleAddEmployee = function (forceShow) {
@@ -550,6 +556,61 @@
       } finally {
         btn.disabled = false;
         btn.textContent = "確認 / Simpan";
+      }
+    };
+
+    window.deleteSelectedEmployee = async function () {
+      const select = document.getElementById("employeeSelect");
+      const btn = document.getElementById("btnDeleteEmp");
+      const emp = select.value;
+
+      if (!emp) {
+        showEmpFeedback("請先從下拉選單選擇要刪除的員工 / Pilih karyawan yang ingin dihapus terlebih dahulu.", "error");
+        return;
+      }
+
+      const confirmed = confirm(`確定要刪除員工「${emp}」嗎？
+Yakin ingin menghapus karyawan "${emp}"?
+
+注意：刪除後該員工將從名單與排班表中移除，並同步至雲端。`);
+      if (!confirmed) return;
+
+      btn.disabled = true;
+      btn.textContent = "刪除中...";
+
+      try {
+        cloudState.employees = cloudState.employees.filter(item => item !== emp);
+
+        // 同步清理各月份排班表中的該員工資料
+        if (cloudState.schedules && typeof cloudState.schedules === "object") {
+          Object.keys(cloudState.schedules).forEach(ym => {
+            if (cloudState.schedules[ym] && Object.prototype.hasOwnProperty.call(cloudState.schedules[ym], emp)) {
+              delete cloudState.schedules[ym][emp];
+            }
+          });
+        }
+
+        appendLog({
+          emp,
+          category: "− 刪除員工 / Hapus Karyawan",
+          detail: "已從人員名單移除",
+          reason: "-"
+        });
+
+        renderEmployeeDropdown("");
+        renderScheduleTable();
+        renderLogsTable();
+        if (currentMode === "reschedule") {
+          renderOriginalScheduledChips();
+        }
+        await pushToCloud();
+        showEmpFeedback(`✓ 已刪除員工「${emp}」並同步至雲端 / Karyawan "${emp}" dihapus.`, "success");
+      } catch (err) {
+        console.error(err);
+        showEmpFeedback("刪除失敗 / Gagal menghapus: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "− 刪除員工 / Hapus";
       }
     };
 
