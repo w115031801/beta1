@@ -37,7 +37,7 @@
             <span id="syncText">連線中 / Menghubungkan...</span>
           </div>
           <button type="button" onclick="pullFromCloud(true)" title="立即重新同步雲端資料"
-            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-800 hover:bg-teal-700 text-teal-100 border border-teal-600 transition whitespace-nowrap">
+            class="px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-800 hover:bg-teal-700 text-teal-100 border border-teal-600 transition whitespace-nowrap cursor-pointer">
             ↻ 同步
           </button>
         </div>
@@ -45,9 +45,967 @@
       <!-- 分頁切換按鈕 -->
       <nav class="flex bg-teal-950/60 p-1 rounded-xl w-full sm:w-auto">
         <button type="button" id="tabBtnForm" onclick="switchTab('form')"
-          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow">
+          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer">
           休假申請 <span class="block sm:inline text-xs font-normal opacity-90">/ Pengajuan Cuti</span>
         </button>
         <button type="button" id="tabBtnSchedule" onclick="switchTab('schedule')"
-          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white">
-          排班休假總表 <span class="block sm:inline text-xs font-normal opacity-90">/
+          class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer">
+          排班休假總表 <span class="block sm:inline text-xs font-normal opacity-90">/ Jadwal Cuti</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== 分頁 1：休假申請 ==================== -->
+    <section id="tabForm" class="max-w-2xl mx-auto">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
+        <div class="border-b border-slate-100 pb-4">
+          <h2 class="text-lg font-bold text-slate-800">填寫休假申請 / Formulir Pengajuan Cuti</h2>
+          <p class="text-xs text-slate-500 mt-1">送出後將即時同步至雲端，所有裝置的排班總表皆會立即更新。</p>
+        </div>
+
+        <!-- 員工姓名與新增員工 -->
+        <div class="space-y-2">
+          <label class="block text-sm font-semibold text-slate-700">
+            員工姓名 / Nama Karyawan <span class="text-red-500">*</span>
+          </label>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <select id="employeeSelect" onchange="onEmployeeChange()"
+              class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none">
+            </select>
+            <button type="button" id="btnToggleAddEmp" onclick="toggleAddEmployee()"
+              class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:bg-slate-300 text-slate-700 text-sm font-semibold border border-slate-300 transition whitespace-nowrap cursor-pointer">
+              + 新增員工 / Tambah
+            </button>
+          </div>
+
+          <!-- 新增員工輸入框 (預設隱藏) -->
+          <div id="addEmployeeBox" class="hidden mt-2 p-3 bg-teal-50 border border-teal-200 rounded-xl flex flex-col sm:flex-row gap-2">
+            <input type="text" id="newEmployeeInput" placeholder="輸入新員工姓名 / Nama karyawan baru"
+              onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAddEmployee();}"
+              class="flex-1 rounded-lg border border-teal-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-400" />
+            <div class="flex gap-2">
+              <button type="button" id="btnConfirmAddEmp" onclick="confirmAddEmployee()"
+                class="flex-1 sm:flex-initial px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white text-sm font-semibold rounded-lg transition cursor-pointer">
+                確認 / Simpan
+              </button>
+              <button type="button" onclick="toggleAddEmployee(false)"
+                class="flex-1 sm:flex-initial px-3 py-2 bg-white hover:bg-slate-100 text-slate-600 text-sm font-medium rounded-lg border border-slate-300 transition cursor-pointer">
+                取消 / Batal
+              </button>
+            </div>
+          </div>
+          <!-- 新增員工專屬提示訊息 -->
+          <div id="empFeedback" class="hidden p-2.5 rounded-xl text-xs font-medium"></div>
+        </div>
+
+        <!-- 申請類型切換 (三種模式) -->
+        <div class="space-y-2">
+          <label class="block text-sm font-semibold text-slate-700">
+            申請類型 / Jenis Pengajuan <span class="text-red-500">*</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" id="modeBtnScheduled" onclick="setLeaveMode('scheduled')"
+              class="p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-left transition cursor-pointer">
+              <div class="font-bold text-sm">● 正常排休</div>
+              <div class="text-xs opacity-80">Cuti Terjadwal (多日點選)</div>
+            </button>
+            <button type="button" id="modeBtnEmergency" onclick="setLeaveMode('emergency')"
+              class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-left transition cursor-pointer">
+              <div class="font-bold text-sm">▲■ 臨時休假</div>
+              <div class="text-xs opacity-80">Cuti Mendadak (病假/事假)</div>
+            </button>
+            <button type="button" id="modeBtnReschedule" onclick="setLeaveMode('reschedule')"
+              class="p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-left transition cursor-pointer">
+              <div class="font-bold text-sm">⇄ 更改原排休</div>
+              <div class="text-xs opacity-80">Ubah Jadwal Cuti</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- 模式 A：正常排休 (多日點選月曆) -->
+        <div id="scheduledSection" class="space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              排休月份 / Bulan Cuti
+            </label>
+            <input type="month" id="scheduledMonth" value="2026-12" onchange="renderCalendarGrid()"
+              class="w-full sm:w-56 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-sm font-semibold text-slate-700">
+                點選排休日期 (可複選) / Pilih Tanggal Cuti
+              </label>
+              <button type="button" onclick="clearSelectedDates()" class="text-xs text-teal-700 hover:underline font-medium cursor-pointer">
+                清除重選 / Reset
+              </button>
+            </div>
+            <div class="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-slate-500 mb-1.5">
+              <div class="text-red-500">日/Min</div>
+              <div>一/Sen</div>
+              <div>二/Sel</div>
+              <div>三/Rab</div>
+              <div>四/Kam</div>
+              <div>五/Jum</div>
+              <div class="text-red-500">六/Sab</div>
+            </div>
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5"></div>
+            <p id="selectedDatesSummary" class="mt-2.5 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-lg border border-slate-200">
+              已選日期 / Tanggal terpilih: <span class="font-semibold text-slate-800">無 / Belum ada</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- 模式 B：臨時休假 -->
+        <div id="emergencySection" class="hidden space-y-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              假別 / Jenis Cuti <span class="text-red-500">*</span>
+            </label>
+            <select id="emergencyType"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none">
+              <option value="■">■ 事假 / Cuti Pribadi</option>
+              <option value="▲">▲ 病假 / Cuti Sakit</option>
+              <option value="★">★ 公假或特休 / Cuti Dinas &amp; Tahunan</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              請假日期 / Tanggal Cuti <span class="text-red-500">*</span>
+            </label>
+            <input type="date" id="emergencyDate" value="2026-12-12"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              請假事由 / Alasan Cuti
+            </label>
+            <textarea id="emergencyReason" rows="3" placeholder="請簡述請假原因 / Tuliskan alasan cuti..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none"></textarea>
+          </div>
+        </div>
+
+        <!-- 模式 C：臨時更改原排休日期 -->
+        <div id="rescheduleSection" class="hidden space-y-4">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            說明：送出後，原本排休日期的「實休」會自動清空（改為正常出勤，但「排休」列保留原紀錄供對照），並將「新改休日期」的實休標記為 <strong>●</strong>。
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              查詢排休月份 / Bulan Jadwal Awal
+            </label>
+            <input type="month" id="rescheduleMonth" value="2026-12" onchange="renderOriginalScheduledChips()"
+              class="w-full sm:w-56 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              原本已排休的日期 / Tanggal Cuti Awal <span class="text-red-500">*</span>
+            </label>
+            <div id="originalScheduledChips" class="flex flex-wrap gap-2 mb-2"></div>
+            <input type="date" id="rescheduleOldDate"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              改休的新日期 / Tanggal Cuti Pengganti <span class="text-red-500">*</span>
+            </label>
+            <input type="date" id="rescheduleNewDate"
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
+              更改原因 / Alasan Perubahan
+            </label>
+            <textarea id="rescheduleReason" rows="2" placeholder="例如：工地趕工調休 / Alasan pindah jadwal cuti..."
+              class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none"></textarea>
+          </div>
+        </div>
+
+        <!-- 送出按鈕與訊息提示 -->
+        <div class="pt-2">
+          <button type="button" id="submitBtn" onclick="submitLeaveForm()"
+            class="w-full py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-bold text-base shadow-sm transition cursor-pointer">
+            送出申請並同步雲端 / Kirim &amp; Sinkronkan
+          </button>
+          <div id="formFeedback" class="hidden mt-3 p-3.5 rounded-xl text-sm font-medium"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 分頁 2：排班休假總表 ==================== -->
+    <section id="tabSchedule" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">檢視月份 / Pilih Bulan</label>
+            <input type="month" id="scheduleMonth" value="2026-12" onchange="renderScheduleTable()"
+              class="rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
+          </div>
+          <div class="pt-5">
+            <button type="button" onclick="exportCSV()"
+              class="px-4 py-2 rounded-xl bg-teal-800 hover:bg-teal-900 text-white text-sm font-semibold transition shadow-sm cursor-pointer">
+              匯出 CSV / Ekspor CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
+          <span class="font-semibold text-slate-600">圖例 / Simbol:</span>
+          <span class="inline-flex items-center gap-1 font-medium text-slate-800"><span class="text-base">●</span> 排休/調休 (Terjadwal)</span>
+          <span class="inline-flex items-center gap-1 font-medium text-red-600"><span class="text-base">▲</span> 病假 (Sakit)</span>
+          <span class="inline-flex items-center gap-1 font-medium text-blue-600"><span class="text-base">■</span> 事假 (Pribadi)</span>
+          <span class="inline-flex items-center gap-1 font-medium text-amber-600"><span class="text-base">★</span> 公假/其他 (Lainnya)</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <p class="text-xs sm:text-sm text-slate-600">
+          💡 提示：點擊表格中任何 <span class="font-bold text-slate-800">「實休 Libur aktual」</span> 格子，可開啟快速選單手動設定狀態並即時同步至所有裝置。
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="overflow-x-auto table-scroll">
+          <table id="scheduleTable" class="w-full border-collapse text-center text-xs sm:text-sm"></table>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-800">近期申請與調休異動紀錄 / Riwayat Pengajuan &amp; Perubahan</h3>
+            <p class="text-xs text-slate-500">顯示各員工最新送出的排休、臨時請假與更改排休日期紀錄</p>
+          </div>
+          <span id="logsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 筆</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">時間 / Waktu</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">姓名 / Nama</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">類型 / Jenis</th>
+                <th class="py-2.5 px-3 font-semibold">日期異動內容 / Detail Tanggal</th>
+                <th class="py-2.5 px-3 font-semibold">事由 / Alasan</th>
+                <th class="py-2.5 px-3 font-semibold text-right">操作 / Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="logsTableBody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="6" class="py-6 text-center text-slate-400">尚無紀錄 / Belum ada riwayat</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 手動編輯「實休」狀態快速彈出視窗 -->
+  <div id="editCellModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="closeEditModal()">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-xs w-full p-5 space-y-4" onclick="event.stopPropagation()">
+      <div class="border-b border-slate-100 pb-2.5">
+        <h4 class="font-bold text-slate-800 text-base">編輯實休狀態 / Edit Libur Aktual</h4>
+        <p id="editModalSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+      </div>
+      <div class="grid grid-cols-1 gap-2">
+        <button type="button" onclick="applyCellEdit('')"
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-medium text-slate-700 transition cursor-pointer">
+          <span>空白（正常出勤 / Masuk Kerja）</span>
+          <span class="text-xs text-slate-400">清除</span>
+        </button>
+        <button type="button" onclick="applyCellEdit('●')"
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-teal-50 text-sm font-semibold text-slate-900 transition cursor-pointer">
+          <span>● 排休 / 調休 (Terjadwal)</span>
+          <span class="text-base">●</span>
+        </button>
+        <button type="button" onclick="applyCellEdit('▲')"
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-red-50 text-sm font-semibold text-red-600 transition cursor-pointer">
+          <span>▲ 病假 (Cuti Sakit)</span>
+          <span class="text-base">▲</span>
+        </button>
+        <button type="button" onclick="applyCellEdit('■')"
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-blue-50 text-sm font-semibold text-blue-600 transition cursor-pointer">
+          <span>■ 事假 (Cuti Pribadi)</span>
+          <span class="text-base">■</span>
+        </button>
+        <button type="button" onclick="applyCellEdit('★')"
+          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-amber-50 text-sm font-semibold text-amber-600 transition cursor-pointer">
+          <span>★ 公假 / 其他 (Lainnya)</span>
+          <span class="text-base">★</span>
+        </button>
+      </div>
+      <button type="button" onclick="closeEditModal()"
+        class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer">
+        取消 / Batal
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ==================== Google Apps Script Web App 網址 ====================
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnS7ifmaMaC6ACU7BUEuIXTyMCbfxt8BiONCcEpSc7Bh5Gp5cxJc0r2PTUpE9MlcAU/exec";
+
+    const DEFAULT_EMPLOYEES = ["PUTLA", "HAMID", "TONI", "HARSONO", "SOLIKAN", "普特拉 PUTRA"];
+    const WEEKDAYS_ZH = ["日", "一", "二", "三", "四", "五", "六"];
+    const WEEKDAYS_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+    let cloudState = {
+      employees: [...DEFAULT_EMPLOYEES],
+      schedules: {},
+      logs: []
+    };
+
+    let currentMode = "scheduled";
+    let selectedDates = new Set();
+    let editingTarget = null;
+    let isSyncing = false;
+
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById("syncDot");
+      const label = document.getElementById("syncText");
+      const badge = document.getElementById("syncBadge");
+      label.textContent = text;
+      dot.className = "w-2 h-2 rounded-full";
+      badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-950/70 border border-teal-700 whitespace-nowrap";
+
+      if (state === "connected") {
+        dot.classList.add("bg-emerald-400");
+        badge.classList.add("text-emerald-300");
+      } else if (state === "syncing") {
+        dot.classList.add("bg-amber-400", "animate-ping");
+        badge.classList.add("text-amber-300");
+      } else {
+        dot.classList.add("bg-red-400");
+        badge.classList.add("text-red-300");
+      }
+    }
+
+    async function pullFromCloud(showToast = false) {
+      if (isSyncing) return;
+      isSyncing = true;
+      setSyncStatus("syncing", "同步中 / Menyinkronkan...");
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, { method: "GET", cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        if (data && typeof data === "object" && Object.keys(data).length > 0) {
+          cloudState = {
+            employees: Array.isArray(data.employees) && data.employees.length > 0
+              ? data.employees
+              : [...DEFAULT_EMPLOYEES],
+            schedules: data.schedules && typeof data.schedules === "object" ? data.schedules : {},
+            logs: Array.isArray(data.logs) ? data.logs : []
+          };
+        }
+
+        const prevSelected = document.getElementById("employeeSelect").value;
+        renderEmployeeDropdown(prevSelected);
+        renderScheduleTable();
+        renderLogsTable();
+        if (currentMode === "reschedule") {
+          renderOriginalScheduledChips();
+        }
+        setSyncStatus("connected", "雲端已連線 / Terhubung");
+        if (showToast) {
+          showFormFeedback("已從雲端更新最新資料 / Data diperbarui dari cloud.", "success");
+        }
+      } catch (err) {
+        console.error("讀取雲端資料失敗:", err);
+        setSyncStatus("error", "連線失敗 / Gagal");
+        if (showToast) {
+          showFormFeedback("無法讀取雲端資料，請確認 Apps Script 部署權限已設為「所有人」。", "error");
+        }
+      } finally {
+        isSyncing = false;
+      }
+    }
+
+    async function pushToCloud() {
+      setSyncStatus("syncing", "儲存中 / Menyimpan...");
+      await fetch(APPS_SCRIPT_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(cloudState)
+      });
+      setSyncStatus("connected", "雲端已連線 / Terhubung");
+    }
+
+    function ensureMonthRecords(ym) {
+      if (!cloudState.schedules[ym]) cloudState.schedules[ym] = {};
+      return cloudState.schedules[ym];
+    }
+
+    function ensureCell(records, emp, day) {
+      if (!records[emp]) records[emp] = {};
+      if (!records[emp][day]) records[emp][day] = { scheduled: false, actual: "" };
+      return records[emp][day];
+    }
+
+    window.switchTab = function (tab) {
+      const formEl = document.getElementById("tabForm");
+      const schedEl = document.getElementById("tabSchedule");
+      const btnForm = document.getElementById("tabBtnForm");
+      const btnSched = document.getElementById("tabBtnSchedule");
+
+      if (tab === "form") {
+        formEl.classList.remove("hidden");
+        schedEl.classList.add("hidden");
+        btnForm.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer";
+        btnSched.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
+      } else {
+        formEl.classList.add("hidden");
+        schedEl.classList.remove("hidden");
+        btnSched.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer";
+        btnForm.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
+        renderScheduleTable();
+        renderLogsTable();
+      }
+    };
+
+    function renderEmployeeDropdown(selectName = "") {
+      const select = document.getElementById("employeeSelect");
+      select.innerHTML = '<option value="">-- 請選擇員工 / Pilih Karyawan --</option>';
+      cloudState.employees.forEach(emp => {
+        const opt = document.createElement("option");
+        opt.value = emp;
+        opt.textContent = emp;
+        if (selectName && emp === selectName) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    window.onEmployeeChange = function () {
+      if (currentMode === "reschedule") {
+        renderOriginalScheduledChips();
+      }
+    };
+
+    function showEmpFeedback(msg, type) {
+      const el = document.getElementById("empFeedback");
+      el.textContent = msg;
+      el.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-red-50", "text-red-800", "border-red-200");
+      if (type === "success") {
+        el.classList.add("bg-emerald-50", "text-emerald-800", "border", "border-emerald-200");
+      } else {
+        el.classList.add("bg-red-50", "text-red-800", "border", "border-red-200");
+      }
+      setTimeout(() => { el.classList.add("hidden"); }, 4000);
+    }
+
+    window.toggleAddEmployee = function (forceShow) {
+      const box = document.getElementById("addEmployeeBox");
+      const input = document.getElementById("newEmployeeInput");
+      const shouldShow = forceShow !== undefined ? forceShow : box.classList.contains("hidden");
+      if (shouldShow) {
+        box.classList.remove("hidden");
+        setTimeout(() => input.focus(), 50);
+      } else {
+        box.classList.add("hidden");
+        input.value = "";
+      }
+    };
+
+    window.confirmAddEmployee = async function () {
+      const input = document.getElementById("newEmployeeInput");
+      const btn = document.getElementById("btnConfirmAddEmp");
+      const name = input.value.trim();
+
+      if (!name) {
+        showEmpFeedback("請輸入員工姓名 / Masukkan nama karyawan.", "error");
+        input.focus();
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "儲存中...";
+
+      try {
+        if (!cloudState.employees.includes(name)) {
+          cloudState.employees.push(name);
+        }
+        renderEmployeeDropdown(name);
+        renderScheduleTable();
+        toggleAddEmployee(false);
+        await pushToCloud();
+        showEmpFeedback(`✓ 已新增員工「${name}」並同步至雲端 / Karyawan "${name}" ditambahkan.`, "success");
+      } catch (err) {
+        console.error(err);
+        showEmpFeedback("新增失敗 / Gagal menambahkan: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "確認 / Simpan";
+      }
+    };
+
+    window.setLeaveMode = function (mode) {
+      currentMode = mode;
+      const modes = [
+        { key: "scheduled", btn: "modeBtnScheduled", sec: "scheduledSection" },
+        { key: "emergency", btn: "modeBtnEmergency", sec: "emergencySection" },
+        { key: "reschedule", btn: "modeBtnReschedule", sec: "rescheduleSection" }
+      ];
+      modes.forEach(m => {
+        const btnEl = document.getElementById(m.btn);
+        const secEl = document.getElementById(m.sec);
+        if (m.key === mode) {
+          btnEl.className = "p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-left transition cursor-pointer";
+          secEl.classList.remove("hidden");
+        } else {
+          btnEl.className = "p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-left transition cursor-pointer";
+          secEl.classList.add("hidden");
+        }
+      });
+
+      if (mode === "reschedule") {
+        renderOriginalScheduledChips();
+      }
+    };
+
+    window.renderCalendarGrid = function () {
+      const ym = document.getElementById("scheduledMonth").value;
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+      selectedDates.clear();
+      updateSelectedSummary();
+
+      if (!ym) return;
+      const [year, month] = ym.split("-").map(Number);
+      const firstDayWeekday = new Date(year, month - 1, 1).getDay();
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      for (let i = 0; i < firstDayWeekday; i++) {
+        grid.appendChild(document.createElement("div"));
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const mm = String(month).padStart(2, "0");
+        const dd = String(d).padStart(2, "0");
+        const dateStr = `${year}-${mm}-${dd}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = d;
+        btn.className = "py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition cursor-pointer";
+        btn.onclick = () => {
+          if (selectedDates.has(dateStr)) {
+            selectedDates.delete(dateStr);
+            btn.className = "py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition cursor-pointer";
+          } else {
+            selectedDates.add(dateStr);
+            btn.className = "py-3 rounded-xl border border-teal-600 bg-teal-600 text-white text-sm font-bold shadow-sm transition cursor-pointer";
+          }
+          updateSelectedSummary();
+        };
+        grid.appendChild(btn);
+      }
+    };
+
+    window.clearSelectedDates = function () {
+      renderCalendarGrid();
+    };
+
+    function updateSelectedSummary() {
+      const summary = document.getElementById("selectedDatesSummary");
+      const sorted = Array.from(selectedDates).sort();
+      if (sorted.length === 0) {
+        summary.innerHTML = '已選日期 / Tanggal terpilih: <span class="font-semibold text-slate-800">無 / Belum ada</span>';
+      } else {
+        summary.innerHTML = `已選 ${sorted.length} 天 / Terpilih ${sorted.length} hari: <span class="font-semibold text-teal-700">${sorted.join(", ")}</span>`;
+      }
+    }
+
+    window.renderOriginalScheduledChips = function () {
+      const ym = document.getElementById("rescheduleMonth").value;
+      const emp = document.getElementById("employeeSelect").value;
+      const container = document.getElementById("originalScheduledChips");
+      container.innerHTML = "";
+
+      if (!emp) {
+        container.innerHTML = '<span class="text-xs text-slate-400">請先在上方選擇員工姓名，系統會自動列出該月已排休日期</span>';
+        return;
+      }
+
+      const monthRecs = cloudState.schedules[ym] || {};
+      const empDaysObj = monthRecs[emp] || {};
+      const scheduledDays = Object.keys(empDaysObj)
+        .filter(d => empDaysObj[d]?.scheduled)
+        .map(Number)
+        .sort((a, b) => a - b);
+
+      if (scheduledDays.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-500">該員工在 ${ym} 尚無系統登記之排休紀錄（亦可直接於下方日曆選擇日期）</span>`;
+        return;
+      }
+
+      const hint = document.createElement("span");
+      hint.className = "text-xs text-slate-500 self-center mr-1";
+      hint.textContent = "快速點選原排休日：";
+      container.appendChild(hint);
+
+      scheduledDays.forEach(d => {
+        const dd = String(d).padStart(2, "0");
+        const fullDate = `${ym}-${dd}`;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.textContent = `${ym.split("-")[1]}/${d} ●`;
+        chip.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-300 hover:bg-teal-600 hover:text-white transition cursor-pointer";
+        chip.onclick = () => {
+          document.getElementById("rescheduleOldDate").value = fullDate;
+        };
+        container.appendChild(chip);
+      });
+    };
+
+    function showFormFeedback(msg, type) {
+      const el = document.getElementById("formFeedback");
+      el.textContent = msg;
+      el.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-red-50", "text-red-800", "border-red-200");
+      if (type === "success") {
+        el.classList.add("bg-emerald-50", "text-emerald-800", "border", "border-emerald-200");
+      } else {
+        el.classList.add("bg-red-50", "text-red-800", "border", "border-red-200");
+      }
+    }
+
+    function appendLog(logData) {
+      const now = new Date();
+      const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
+      cloudState.logs.unshift({
+        id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        ...logData,
+        timeStr
+      });
+      if (cloudState.logs.length > 200) {
+        cloudState.logs = cloudState.logs.slice(0, 200);
+      }
+    }
+
+    window.submitLeaveForm = async function () {
+      const emp = document.getElementById("employeeSelect").value;
+      if (!emp) {
+        showFormFeedback("請先選擇員工姓名 / Silakan pilih nama karyawan.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+
+      try {
+        if (currentMode === "scheduled") {
+          if (selectedDates.size === 0) {
+            showFormFeedback("請至少點選一天排休日期 / Pilih minimal satu tanggal cuti.", "error");
+            btn.disabled = false;
+            return;
+          }
+          const sortedDates = Array.from(selectedDates).sort();
+          sortedDates.forEach(dateStr => {
+            const [y, m, d] = dateStr.split("-");
+            const ym = `${y}-${m}`;
+            const day = String(Number(d));
+            const records = ensureMonthRecords(ym);
+            const cell = ensureCell(records, emp, day);
+            cell.scheduled = true;
+            if (!cell.actual) cell.actual = "●";
+          });
+
+          appendLog({
+            emp,
+            category: "正常排休 / Terjadwal",
+            detail: sortedDates.join(", "),
+            reason: "-"
+          });
+
+          await pushToCloud();
+          const targetYm = document.getElementById("scheduledMonth").value;
+          document.getElementById("scheduleMonth").value = targetYm;
+          renderCalendarGrid();
+          renderScheduleTable();
+          renderLogsTable();
+          showFormFeedback(`已成功登記 ${emp} 的正常排休 (${sortedDates.length} 天) 並同步雲端！`, "success");
+
+        } else if (currentMode === "emergency") {
+          const icon = document.getElementById("emergencyType").value;
+          const dateStr = document.getElementById("emergencyDate").value;
+          const reason = document.getElementById("emergencyReason").value.trim() || "-";
+          if (!dateStr) {
+            showFormFeedback("請選擇請假日期 / Silakan pilih tanggal cuti.", "error");
+            btn.disabled = false;
+            return;
+          }
+
+          const typeLabelMap = {
+            "■": "■ 事假 / Cuti Pribadi",
+            "▲": "▲ 病假 / Cuti Sakit",
+            "★": "★ 公假或特休 / Dinas & Tahunan"
+          };
+
+          const [y, m, d] = dateStr.split("-");
+          const ym = `${y}-${m}`;
+          const day = String(Number(d));
+          const records = ensureMonthRecords(ym);
+          const cell = ensureCell(records, emp, day);
+          cell.actual = icon;
+
+          appendLog({
+            emp,
+            category: typeLabelMap[icon] || "臨時休假",
+            detail: dateStr,
+            reason
+          });
+
+          await pushToCloud();
+          document.getElementById("scheduleMonth").value = ym;
+          document.getElementById("emergencyReason").value = "";
+          renderScheduleTable();
+          renderLogsTable();
+          showFormFeedback(`已成功登記 ${emp} 的臨時休假 (${dateStr}) 並同步雲端！`, "success");
+
+        } else if (currentMode === "reschedule") {
+          const oldDate = document.getElementById("rescheduleOldDate").value;
+          const newDate = document.getElementById("rescheduleNewDate").value;
+          const reason = document.getElementById("rescheduleReason").value.trim() || "-";
+
+          if (!oldDate || !newDate) {
+            showFormFeedback("請同時選擇「原排休日期」與「改休的新日期」 / Pilih tanggal awal dan pengganti.", "error");
+            btn.disabled = false;
+            return;
+          }
+          if (oldDate === newDate) {
+            showFormFeedback("原排休日期與新日期不可相同 / Tanggal awal dan pengganti tidak boleh sama.", "error");
+            btn.disabled = false;
+            return;
+          }
+
+          const [oy, om, od] = oldDate.split("-");
+          const oldYm = `${oy}-${om}`;
+          const oldDay = String(Number(od));
+
+          const [ny, nm, nd] = newDate.split("-");
+          const newYm = `${ny}-${nm}`;
+          const newDay = String(Number(nd));
+
+          const oldRecords = ensureMonthRecords(oldYm);
+          const oldCell = ensureCell(oldRecords, emp, oldDay);
+          oldCell.actual = "";
+
+          const newRecords = ensureMonthRecords(newYm);
+          const newCell = ensureCell(newRecords, emp, newDay);
+          newCell.actual = "●";
+
+          appendLog({
+            emp,
+            category: "⇄ 更改排休 / Ubah Jadwal",
+            detail: `原 ${oldDate} ➔ 改休 ${newDate}`,
+            reason
+          });
+
+          await pushToCloud();
+          document.getElementById("scheduleMonth").value = newYm;
+          document.getElementById("rescheduleOldDate").value = "";
+          document.getElementById("rescheduleNewDate").value = "";
+          document.getElementById("rescheduleReason").value = "";
+          renderScheduleTable();
+          renderLogsTable();
+          showFormFeedback(`已完成調休：${emp} 由 ${oldDate} 改休 ${newDate}，並同步至雲端！`, "success");
+        }
+      } catch (err) {
+        console.error(err);
+        showFormFeedback("送出失敗，請稍後再試 / Gagal mengirim: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    };
+
+    function getIconColorClass(icon) {
+      if (icon === "▲") return "text-red-600 font-bold";
+      if (icon === "■") return "text-blue-600 font-bold";
+      if (icon === "★") return "text-amber-600 font-bold";
+      if (icon === "●") return "text-slate-900 font-bold";
+      return "text-slate-400";
+    }
+
+    window.renderScheduleTable = function () {
+      const ym = document.getElementById("scheduleMonth").value || "2026-12";
+      const monthRecords = cloudState.schedules[ym] || {};
+      const [year, month] = ym.split("-").map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+      const table = document.getElementById("scheduleTable");
+
+      let html = '<thead><tr class="bg-teal-900 text-white">';
+      html += '<th class="sticky-header-1 bg-teal-900 border border-teal-800 px-3 py-2.5 min-w-[110px] w-[110px] text-left">姓名<br><span class="text-[11px] font-normal text-teal-200">Nama</span></th>';
+      html += '<th class="sticky-header-2 bg-teal-900 border border-teal-800 px-2.5 py-2.5 min-w-[115px] w-[115px] text-left">類別<br><span class="text-[11px] font-normal text-teal-200">Tipe</span></th>';
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const wd = new Date(year, month - 1, d).getDay();
+        const isWeekend = wd === 0 || wd === 6;
+        const bgClass = isWeekend ? "bg-teal-800 text-amber-200" : "bg-teal-900";
+        html += `<th class="${bgClass} border border-teal-800 px-2 py-2 min-w-[46px]">
+          <div class="font-bold text-sm">${d}</div>
+          <div class="text-[10px] font-normal opacity-85">${WEEKDAYS_ZH[wd]} ${WEEKDAYS_ID[wd]}</div>
+        </th>`;
+      }
+      html += '</tr></thead><tbody>';
+
+      cloudState.employees.forEach(emp => {
+        html += '<tr class="bg-white hover:bg-slate-50">';
+        html += `<td rowspan="2" class="sticky-col-1 bg-slate-50 border border-slate-200 px-3 py-2 font-bold text-slate-800 text-left align-middle">${emp}</td>`;
+        html += `<td class="sticky-col-2 bg-slate-50 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-slate-600 whitespace-nowrap">排休 <span class="block text-[10px] font-normal text-slate-400">Jadwal libur</span></td>`;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const cell = monthRecords[emp]?.[String(d)];
+          const mark = cell?.scheduled ? "●" : "";
+          html += `<td class="border border-slate-200 px-1 py-2 text-base text-slate-800">${mark}</td>`;
+        }
+        html += '</tr>';
+
+        html += '<tr class="bg-teal-50/30 hover:bg-teal-50/60">';
+        html += `<td class="sticky-col-2 bg-teal-50/80 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-teal-900 whitespace-nowrap">實休 <span class="block text-[10px] font-normal text-teal-600">Libur aktual</span></td>`;
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const cell = monthRecords[emp]?.[String(d)];
+          const actual = cell?.actual || "";
+          const colorCls = getIconColorClass(actual);
+          const safeEmp = emp.replace(/'/g, "\\'");
+          html += `<td onclick="openEditModal('${ym}', '${safeEmp}', '${d}')"
+            title="點擊手動編輯 / Klik untuk edit"
+            class="border border-slate-200 px-1 py-2 text-base cursor-pointer select-none hover:bg-teal-100/80 transition ${colorCls}">${actual}</td>`;
+        }
+        html += '</tr>';
+      });
+
+      html += '</tbody>';
+      table.innerHTML = html;
+    };
+
+    window.openEditModal = function (ym, emp, day) {
+      editingTarget = { ym, emp, day };
+      document.getElementById("editModalSubtitle").textContent = `${emp} — ${ym}-${String(day).padStart(2, "0")}`;
+      document.getElementById("editCellModal").classList.remove("hidden");
+    };
+
+    window.closeEditModal = function () {
+      editingTarget = null;
+      document.getElementById("editCellModal").classList.add("hidden");
+    };
+
+    window.applyCellEdit = async function (newIcon) {
+      if (!editingTarget) return;
+      const { ym, emp, day } = editingTarget;
+      closeEditModal();
+      try {
+        const records = ensureMonthRecords(ym);
+        const cell = ensureCell(records, emp, day);
+        cell.actual = newIcon;
+        renderScheduleTable();
+        await pushToCloud();
+      } catch (err) {
+        console.error("手動更新實休失敗:", err);
+      }
+    };
+
+    function renderLogsTable() {
+      const tbody = document.getElementById("logsTableBody");
+      const badge = document.getElementById("logsCountBadge");
+      badge.textContent = `${cloudState.logs.length} 筆`;
+
+      if (cloudState.logs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無紀錄 / Belum ada riwayat</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = cloudState.logs.map(item => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${item.timeStr || "-"}</td>
+          <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${item.emp || "-"}</td>
+          <td class="py-2.5 px-3 whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${item.category || "-"}</span>
+          </td>
+          <td class="py-2.5 px-3 font-medium text-teal-800">${item.detail || "-"}</td>
+          <td class="py-2.5 px-3 text-slate-600">${item.reason || "-"}</td>
+          <td class="py-2.5 px-3 text-right">
+            <button type="button" onclick="deleteLogItem('${item.id}')"
+              class="text-xs text-red-500 hover:text-red-700 hover:underline font-medium cursor-pointer">
+              刪除 / Hapus
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    window.deleteLogItem = async function (logId) {
+      if (!logId) return;
+      try {
+        cloudState.logs = cloudState.logs.filter(item => item.id !== logId);
+        renderLogsTable();
+        await pushToCloud();
+      } catch (err) {
+        console.error("刪除紀錄失敗:", err);
+      }
+    };
+
+    window.exportCSV = function () {
+      const ym = document.getElementById("scheduleMonth").value || "2026-12";
+      const monthRecords = cloudState.schedules[ym] || {};
+      const [year, month] = ym.split("-").map(Number);
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      let rows = [];
+      let header = ["員工姓名 / Nama", "類別 / Tipe"];
+      for (let d = 1; d <= daysInMonth; d++) header.push(`${month}/${d}`);
+      rows.push(header.join(","));
+
+      cloudState.employees.forEach(emp => {
+        let rowSched = [`"${emp}"`, `"排休 Jadwal libur"`];
+        let rowActual = [`"${emp}"`, `"實休 Libur aktual"`];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const cell = monthRecords[emp]?.[String(d)];
+          rowSched.push(cell?.scheduled ? "●" : "");
+          rowActual.push(cell?.actual || "");
+        }
+        rows.push(rowSched.join(","));
+        rows.push(rowActual.join(","));
+      });
+
+      const csvContent = "﻿" + rows.join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `濱江工務所_員工休假總表_${ym}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
+    window.pullFromCloud = pullFromCloud;
+
+    window.addEventListener("DOMContentLoaded", function () {
+      renderEmployeeDropdown();
+      renderCalendarGrid();
+      renderScheduleTable();
+      renderLogsTable();
+      pullFromCloud(false);
+
+      setInterval(() => {
+        pullFromCloud(false);
+      }, 20000);
+    });
+  </script>
+</body>
+</html>
