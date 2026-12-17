@@ -201,7 +201,7 @@
         <!-- 模式 C：臨時更改原排休日期 -->
         <div id="rescheduleSection" class="hidden space-y-4">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
-            說明：送出後，原本排休日期的「實休」會自動清空（改為正常出勤，但「排休」列保留原紀錄供對照），並將「新改休日期」的實休標記為 <strong>●</strong>。
+            說明：送出後，原本排休日期的「排休」記號與「實休」記號皆會清除，並將「新改休日期」的「排休」與「實休」標記為 <strong>●</strong>。
           </div>
 
           <div>
@@ -862,10 +862,12 @@ Yakin ingin menghapus karyawan "${emp}"?
 
           const oldRecords = ensureMonthRecords(oldYm);
           const oldCell = ensureCell(oldRecords, emp, oldDay);
+          oldCell.scheduled = false;
           oldCell.actual = "";
 
           const newRecords = ensureMonthRecords(newYm);
           const newCell = ensureCell(newRecords, emp, newDay);
+          newCell.scheduled = true;
           newCell.actual = "●";
 
           appendLog({
