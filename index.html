@@ -30,7 +30,6 @@
           <h1 class="text-lg sm:text-xl font-bold tracking-tight">員工休假申請與雲端即時排班表（濱江工務所）</h1>
           <p class="text-xs sm:text-sm text-teal-200">Sistem Pengajuan Cuti &amp; Jadwal Real-Time Karyawan</p>
         </div>
-        <!-- 雲端同步狀態指示燈 -->
         <div class="flex items-center gap-2">
           <div id="syncBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-950/70 border border-teal-700 text-amber-300 whitespace-nowrap">
             <span id="syncDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
@@ -42,7 +41,6 @@
           </button>
         </div>
       </div>
-      <!-- 分頁切換按鈕 -->
       <nav class="flex bg-teal-950/60 p-1 rounded-xl w-full sm:w-auto">
         <button type="button" id="tabBtnForm" onclick="switchTab('form')"
           class="flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer">
@@ -59,7 +57,7 @@
   <!-- 主內容區 -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
 
-    <!-- ==================== 分頁 1：休假申請 ==================== -->
+    <!-- 分頁 1：休假申請 -->
     <section id="tabForm" class="max-w-2xl mx-auto">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7 space-y-6">
         <div class="border-b border-slate-100 pb-4">
@@ -88,7 +86,6 @@
             </div>
           </div>
 
-          <!-- 新增員工輸入框 (預設隱藏) -->
           <div id="addEmployeeBox" class="hidden mt-2 p-3 bg-teal-50 border border-teal-200 rounded-xl flex flex-col sm:flex-row gap-2">
             <input type="text" id="newEmployeeInput" placeholder="輸入新員工姓名 / Nama karyawan baru"
               onkeydown="if(event.key==='Enter'){event.preventDefault();confirmAddEmployee();}"
@@ -104,11 +101,10 @@
               </button>
             </div>
           </div>
-          <!-- 員工管理專屬提示訊息 -->
           <div id="empFeedback" class="hidden p-2.5 rounded-xl text-xs font-medium"></div>
         </div>
 
-        <!-- 申請類型切換 (三種模式) -->
+        <!-- 申請類型切換 -->
         <div class="space-y-2">
           <label class="block text-sm font-semibold text-slate-700">
             申請類型 / Jenis Pengajuan <span class="text-red-500">*</span>
@@ -132,21 +128,16 @@
           </div>
         </div>
 
-        <!-- 模式 A：正常排休 (多日點選月曆) -->
+        <!-- 模式 A：正常排休 -->
         <div id="scheduledSection" class="space-y-4">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-              排休月份 / Bulan Cuti
-            </label>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">排休月份 / Bulan Cuti</label>
             <input type="month" id="scheduledMonth" value="2026-12" onchange="renderCalendarGrid()"
               class="w-full sm:w-56 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
           </div>
-
           <div>
             <div class="flex items-center justify-between mb-2">
-              <label class="text-sm font-semibold text-slate-700">
-                點選排休日期 (可複選) / Pilih Tanggal Cuti
-              </label>
+              <label class="text-sm font-semibold text-slate-700">點選排休日期 (可複選) / Pilih Tanggal Cuti</label>
               <button type="button" onclick="clearSelectedDates()" class="text-xs text-teal-700 hover:underline font-medium cursor-pointer">
                 清除重選 / Reset
               </button>
@@ -170,9 +161,7 @@
         <!-- 模式 B：臨時休假 -->
         <div id="emergencySection" class="hidden space-y-4">
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-              假別 / Jenis Cuti <span class="text-red-500">*</span>
-            </label>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">假別 / Jenis Cuti <span class="text-red-500">*</span></label>
             <select id="emergencyType"
               class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none">
               <option value="■">■ 事假 / Cuti Pribadi</option>
@@ -180,65 +169,46 @@
               <option value="★">★ 公假或特休 / Cuti Dinas &amp; Tahunan</option>
             </select>
           </div>
-
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-              請假日期 / Tanggal Cuti <span class="text-red-500">*</span>
-            </label>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">請假日期 / Tanggal Cuti <span class="text-red-500">*</span></label>
             <input type="date" id="emergencyDate" value="2026-12-12"
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
           </div>
-
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-              請假事由 / Alasan Cuti
-            </label>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">請假事由 / Alasan Cuti</label>
             <textarea id="emergencyReason" rows="3" placeholder="請簡述請假原因 / Tuliskan alasan cuti..."
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none"></textarea>
           </div>
         </div>
 
-        <!-- 模式 C：臨時更改原排休日期 -->
+        <!-- 模式 C：更改原排休 -->
         <div id="rescheduleSection" class="hidden space-y-4">
           <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
             說明：送出後，原本排休日期的「排休」記號與「實休」記號皆會清除，並將「新改休日期」的「排休」與「實休」標記為 <strong>●</strong>。
           </div>
-
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-              查詢排休月份 / Bulan Jadwal Awal
-            </label>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">查詢排休月份 / Bulan Jadwal Awal</label>
             <input type="month" id="rescheduleMonth" value="2026-12" onchange="renderOriginalScheduledChips()"
               class="w-full sm:w-56 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
           </div>
-
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-              原本已排休的日期 / Tanggal Cuti Awal <span class="text-red-500">*</span>
-            </label>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">原本已排休的日期 / Tanggal Cuti Awal <span class="text-red-500">*</span></label>
             <div id="originalScheduledChips" class="flex flex-wrap gap-2 mb-2"></div>
             <input type="date" id="rescheduleOldDate"
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
           </div>
-
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-              改休的新日期 / Tanggal Cuti Pengganti <span class="text-red-500">*</span>
-            </label>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">改休的新日期 / Tanggal Cuti Pengganti <span class="text-red-500">*</span></label>
             <input type="date" id="rescheduleNewDate"
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none" />
           </div>
-
           <div>
-            <label class="block text-sm font-semibold text-slate-700 mb-1.5">
-              更改原因 / Alasan Perubahan
-            </label>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">更改原因 / Alasan Perubahan</label>
             <textarea id="rescheduleReason" rows="2" placeholder="例如：工地趕工調休 / Alasan pindah jadwal cuti..."
               class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none"></textarea>
           </div>
         </div>
 
-        <!-- 送出按鈕與訊息提示 -->
         <div class="pt-2">
           <button type="button" id="submitBtn" onclick="submitLeaveForm()"
             class="w-full py-3 px-4 rounded-xl bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white font-bold text-base shadow-sm transition cursor-pointer">
@@ -249,7 +219,7 @@
       </div>
     </section>
 
-    <!-- ==================== 分頁 2：排班休假總表 ==================== -->
+    <!-- 分頁 2：排班休假總表 -->
     <section id="tabSchedule" class="hidden space-y-5">
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3">
@@ -268,18 +238,16 @@
 
         <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200">
           <span class="font-semibold text-slate-600">圖例 / Simbol:</span>
-          <span class="inline-flex items-center gap-1 font-medium text-slate-800"><span class="text-base">●</span> 排休/調休 (Terjadwal)</span>
-          <span class="inline-flex items-center gap-1 font-medium text-red-600"><span class="text-base">▲</span> 病假 (Sakit)</span>
-          <span class="inline-flex items-center gap-1 font-medium text-blue-600"><span class="text-base">■</span> 事假 (Pribadi)</span>
-          <span class="inline-flex items-center gap-1 font-medium text-amber-600"><span class="text-base">★</span> 公假/其他 (Lainnya)</span>
+          <span class="inline-flex items-center gap-1 font-medium text-slate-800"><span class="text-base">●</span> 排休/調休</span>
+          <span class="inline-flex items-center gap-1 font-medium text-red-600"><span class="text-base">▲</span> 病假</span>
+          <span class="inline-flex items-center gap-1 font-medium text-blue-600"><span class="text-base">■</span> 事假</span>
+          <span class="inline-flex items-center gap-1 font-medium text-amber-600"><span class="text-base">★</span> 公假/其他</span>
         </div>
       </div>
 
-      <div class="flex items-center justify-between px-1">
-        <p class="text-xs sm:text-sm text-slate-600">
-          💡 提示：點擊表格中任何 <span class="font-bold text-slate-800">「實休 Libur aktual」</span> 格子，可開啟快速選單手動設定狀態並即時同步至所有裝置。
-        </p>
-      </div>
+      <p class="text-xs sm:text-sm text-slate-600 px-1">
+        💡 提示：點擊表格中任何 <span class="font-bold text-slate-800">「實休 Libur aktual」</span> 格子，可開啟快速選單手動設定狀態並同步至雲端。
+      </p>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto table-scroll">
@@ -290,7 +258,7 @@
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-3">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3">
           <div>
-            <h3 class="text-base font-bold text-slate-800">近期申請與調休異動紀錄 / Riwayat Pengajuan &amp; Perubahan</h3>
+            <h3 class="text-base font-bold text-slate-800">近期申請與調休異動紀錄</h3>
             <p class="text-xs text-slate-500">顯示各員工最新送出的排休、臨時請假與更改排休日期紀錄</p>
           </div>
           <span id="logsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">0 筆</span>
@@ -299,81 +267,58 @@
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">時間 / Waktu</th>
-                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">姓名 / Nama</th>
-                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">類型 / Jenis</th>
-                <th class="py-2.5 px-3 font-semibold">日期異動內容 / Detail Tanggal</th>
-                <th class="py-2.5 px-3 font-semibold">事由 / Alasan</th>
-                <th class="py-2.5 px-3 font-semibold text-right">操作 / Aksi</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">時間</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">姓名</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">類型</th>
+                <th class="py-2.5 px-3 font-semibold">日期異動內容</th>
+                <th class="py-2.5 px-3 font-semibold">事由</th>
+                <th class="py-2.5 px-3 font-semibold text-right">操作</th>
               </tr>
             </thead>
-            <tbody id="logsTableBody" class="divide-y divide-slate-100">
-              <tr>
-                <td colspan="6" class="py-6 text-center text-slate-400">尚無紀錄 / Belum ada riwayat</td>
-              </tr>
-            </tbody>
+            <tbody id="logsTableBody" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
     </section>
-
   </main>
 
-  <!-- 手動編輯「實休」狀態快速彈出視窗 -->
-  <div id="editCellModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-[1px] flex items-center justify-center p-4" onclick="closeEditModal()">
+  <!-- 手動編輯實休彈窗 -->
+  <div id="editCellModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4" onclick="closeEditModal()">
     <div class="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-xs w-full p-5 space-y-4" onclick="event.stopPropagation()">
       <div class="border-b border-slate-100 pb-2.5">
         <h4 class="font-bold text-slate-800 text-base">編輯實休狀態 / Edit Libur Aktual</h4>
         <p id="editModalSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
       </div>
       <div class="grid grid-cols-1 gap-2">
-        <button type="button" onclick="applyCellEdit('')"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-medium text-slate-700 transition cursor-pointer">
-          <span>空白（正常出勤 / Masuk Kerja）</span>
-          <span class="text-xs text-slate-400">清除</span>
+        <button type="button" onclick="applyCellEdit('')" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-sm font-medium text-slate-700 cursor-pointer">
+          <span>空白（正常出勤）</span><span class="text-xs text-slate-400">清除</span>
         </button>
-        <button type="button" onclick="applyCellEdit('●')"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-teal-50 text-sm font-semibold text-slate-900 transition cursor-pointer">
-          <span>● 排休 / 調休 (Terjadwal)</span>
-          <span class="text-base">●</span>
+        <button type="button" onclick="applyCellEdit('●')" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-teal-50 text-sm font-semibold text-slate-900 cursor-pointer">
+          <span>● 排休 / 調休</span><span class="text-base">●</span>
         </button>
-        <button type="button" onclick="applyCellEdit('▲')"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-red-50 text-sm font-semibold text-red-600 transition cursor-pointer">
-          <span>▲ 病假 (Cuti Sakit)</span>
-          <span class="text-base">▲</span>
+        <button type="button" onclick="applyCellEdit('▲')" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-red-50 text-sm font-semibold text-red-600 cursor-pointer">
+          <span>▲ 病假</span><span class="text-base">▲</span>
         </button>
-        <button type="button" onclick="applyCellEdit('■')"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-blue-50 text-sm font-semibold text-blue-600 transition cursor-pointer">
-          <span>■ 事假 (Cuti Pribadi)</span>
-          <span class="text-base">■</span>
+        <button type="button" onclick="applyCellEdit('■')" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-blue-50 text-sm font-semibold text-blue-600 cursor-pointer">
+          <span>■ 事假</span><span class="text-base">■</span>
         </button>
-        <button type="button" onclick="applyCellEdit('★')"
-          class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-amber-50 text-sm font-semibold text-amber-600 transition cursor-pointer">
-          <span>★ 公假 / 其他 (Lainnya)</span>
-          <span class="text-base">★</span>
+        <button type="button" onclick="applyCellEdit('★')" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border border-slate-200 hover:bg-amber-50 text-sm font-semibold text-amber-600 cursor-pointer">
+          <span>★ 公假 / 其他</span><span class="text-base">★</span>
         </button>
       </div>
-      <button type="button" onclick="closeEditModal()"
-        class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition cursor-pointer">
+      <button type="button" onclick="closeEditModal()" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold cursor-pointer">
         取消 / Batal
       </button>
     </div>
   </div>
 
   <script>
-    // ==================== Google Apps Script Web App 網址 ====================
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwnS7ifmaMaC6ACU7BUEuIXTyMCbfxt8BiONCcEpSc7Bh5Gp5cxJc0r2PTUpE9MlcAU/exec";
-
     const DEFAULT_EMPLOYEES = ["PUTLA", "HAMID", "TONI", "HARSONO", "SOLIKAN", "普特拉 PUTRA"];
     const WEEKDAYS_ZH = ["日", "一", "二", "三", "四", "五", "六"];
     const WEEKDAYS_ID = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
-    let cloudState = {
-      employees: [...DEFAULT_EMPLOYEES],
-      schedules: {},
-      logs: []
-    };
-
+    let cloudState = { employees: [...DEFAULT_EMPLOYEES], schedules: {}, logs: [] };
     let currentMode = "scheduled";
     let selectedDates = new Set();
     let editingTarget = null;
@@ -386,7 +331,6 @@
       label.textContent = text;
       dot.className = "w-2 h-2 rounded-full";
       badge.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-950/70 border border-teal-700 whitespace-nowrap";
-
       if (state === "connected") {
         dot.classList.add("bg-emerald-400");
         badge.classList.add("text-emerald-300");
@@ -399,43 +343,58 @@
       }
     }
 
+    function showFormFeedback(msg, type = "success") {
+      const el = document.getElementById("formFeedback");
+      el.textContent = msg;
+      el.className = "mt-3 p-3.5 rounded-xl text-sm font-medium " + (
+        type === "success"
+          ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+          : "bg-red-50 text-red-800 border border-red-200"
+      );
+      setTimeout(() => el.classList.add("hidden"), 5000);
+    }
+
+    function appendLog({ emp, category, detail, reason }) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      const timeStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      cloudState.logs.unshift({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        time: timeStr,
+        emp,
+        category,
+        detail,
+        reason: reason || "-"
+      });
+      if (cloudState.logs.length > 200) cloudState.logs.length = 200;
+    }
+
     async function pullFromCloud(showToast = false) {
       if (isSyncing) return;
       isSyncing = true;
       setSyncStatus("syncing", "同步中 / Menyinkronkan...");
-
       try {
         const res = await fetch(APPS_SCRIPT_URL, { method: "GET", cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-
         if (data && typeof data === "object" && Object.keys(data).length > 0) {
           cloudState = {
-            employees: Array.isArray(data.employees)
-              ? data.employees
-              : [...DEFAULT_EMPLOYEES],
+            employees: Array.isArray(data.employees) ? data.employees : [...DEFAULT_EMPLOYEES],
             schedules: data.schedules && typeof data.schedules === "object" ? data.schedules : {},
             logs: Array.isArray(data.logs) ? data.logs : []
           };
         }
-
         const prevSelected = document.getElementById("employeeSelect").value;
         renderEmployeeDropdown(prevSelected);
         renderScheduleTable();
         renderLogsTable();
-        if (currentMode === "reschedule") {
-          renderOriginalScheduledChips();
-        }
+        if (currentMode === "reschedule") renderOriginalScheduledChips();
         setSyncStatus("connected", "雲端已連線 / Terhubung");
-        if (showToast) {
-          showFormFeedback("已從雲端更新最新資料 / Data diperbarui dari cloud.", "success");
-        }
+        if (showToast) showFormFeedback("已從雲端更新最新資料 / Data diperbarui.", "success");
       } catch (err) {
-        console.error("讀取雲端資料失敗:", err);
+        console.error(err);
         setSyncStatus("error", "連線失敗 / Gagal");
-        if (showToast) {
-          showFormFeedback("無法讀取雲端資料，請確認 Apps Script 部署權限已設為「所有人」。", "error");
-        }
+        if (showToast) showFormFeedback("無法讀取雲端資料，請確認 Apps Script 部署權限。", "error");
       } finally {
         isSyncing = false;
       }
@@ -443,13 +402,18 @@
 
     async function pushToCloud() {
       setSyncStatus("syncing", "儲存中 / Menyimpan...");
-      await fetch(APPS_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(cloudState)
-      });
-      setSyncStatus("connected", "雲端已連線 / Terhubung");
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(cloudState)
+        });
+        setSyncStatus("connected", "雲端已連線 / Terhubung");
+      } catch (err) {
+        setSyncStatus("error", "儲存失敗 / Gagal");
+        throw err;
+      }
     }
 
     function ensureMonthRecords(ym) {
@@ -464,21 +428,16 @@
     }
 
     window.switchTab = function (tab) {
-      const formEl = document.getElementById("tabForm");
-      const schedEl = document.getElementById("tabSchedule");
-      const btnForm = document.getElementById("tabBtnForm");
-      const btnSched = document.getElementById("tabBtnSchedule");
-
-      if (tab === "form") {
-        formEl.classList.remove("hidden");
-        schedEl.classList.add("hidden");
-        btnForm.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer";
-        btnSched.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
-      } else {
-        formEl.classList.add("hidden");
-        schedEl.classList.remove("hidden");
-        btnSched.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer";
-        btnForm.className = "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
+      const isForm = tab === "form";
+      document.getElementById("tabForm").classList.toggle("hidden", !isForm);
+      document.getElementById("tabSchedule").classList.toggle("hidden", isForm);
+      document.getElementById("tabBtnForm").className = isForm
+        ? "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer"
+        : "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
+      document.getElementById("tabBtnSchedule").className = !isForm
+        ? "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all bg-teal-600 text-white shadow cursor-pointer"
+        : "flex-1 sm:flex-initial px-4 py-2 rounded-lg text-sm font-semibold transition-all text-teal-200 hover:text-white cursor-pointer";
+      if (!isForm) {
         renderScheduleTable();
         renderLogsTable();
       }
@@ -497,467 +456,279 @@
     }
 
     window.onEmployeeChange = function () {
-      if (currentMode === "reschedule") {
-        renderOriginalScheduledChips();
-      }
+      if (currentMode === "reschedule") renderOriginalScheduledChips();
     };
 
     function showEmpFeedback(msg, type) {
       const el = document.getElementById("empFeedback");
       el.textContent = msg;
-      el.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-red-50", "text-red-800", "border-red-200");
-      if (type === "success") {
-        el.classList.add("bg-emerald-50", "text-emerald-800", "border", "border-emerald-200");
-      } else {
-        el.classList.add("bg-red-50", "text-red-800", "border", "border-red-200");
-      }
-      setTimeout(() => { el.classList.add("hidden"); }, 4500);
+      el.className = "p-2.5 rounded-xl text-xs font-medium " + (
+        type === "success"
+          ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
+          : "bg-red-50 text-red-800 border border-red-200"
+      );
+      setTimeout(() => el.classList.add("hidden"), 4500);
     }
 
     window.toggleAddEmployee = function (forceShow) {
       const box = document.getElementById("addEmployeeBox");
       const input = document.getElementById("newEmployeeInput");
       const shouldShow = forceShow !== undefined ? forceShow : box.classList.contains("hidden");
-      if (shouldShow) {
-        box.classList.remove("hidden");
-        setTimeout(() => input.focus(), 50);
-      } else {
-        box.classList.add("hidden");
-        input.value = "";
-      }
+      box.classList.toggle("hidden", !shouldShow);
+      if (shouldShow) setTimeout(() => input.focus(), 50);
+      else input.value = "";
     };
 
     window.confirmAddEmployee = async function () {
       const input = document.getElementById("newEmployeeInput");
       const btn = document.getElementById("btnConfirmAddEmp");
       const name = input.value.trim();
-
       if (!name) {
         showEmpFeedback("請輸入員工姓名 / Masukkan nama karyawan.", "error");
-        input.focus();
         return;
       }
-
       btn.disabled = true;
-      btn.textContent = "儲存中...";
-
       try {
-        if (!cloudState.employees.includes(name)) {
-          cloudState.employees.push(name);
-        }
+        if (!cloudState.employees.includes(name)) cloudState.employees.push(name);
+        appendLog({ emp: name, category: "+ 新增員工", detail: name, reason: "-" });
         renderEmployeeDropdown(name);
         renderScheduleTable();
+        renderLogsTable();
         toggleAddEmployee(false);
         await pushToCloud();
-        showEmpFeedback(`✓ 已新增員工「${name}」並同步至雲端 / Karyawan "${name}" ditambahkan.`, "success");
+        showEmpFeedback(`✓ 已新增員工「${name}」並同步至雲端`, "success");
       } catch (err) {
-        console.error(err);
-        showEmpFeedback("新增失敗 / Gagal menambahkan: " + err.message, "error");
+        showEmpFeedback("新增失敗: " + err.message, "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "確認 / Simpan";
       }
     };
 
     window.deleteSelectedEmployee = async function () {
-      const select = document.getElementById("employeeSelect");
-      const btn = document.getElementById("btnDeleteEmp");
-      const emp = select.value;
-
+      const emp = document.getElementById("employeeSelect").value;
       if (!emp) {
-        showEmpFeedback("請先從下拉選單選擇要刪除的員工 / Pilih karyawan yang ingin dihapus terlebih dahulu.", "error");
+        showEmpFeedback("請先選擇要刪除的員工", "error");
         return;
       }
-
-      const confirmed = confirm(`確定要刪除員工「${emp}」嗎？
-Yakin ingin menghapus karyawan "${emp}"?
-
-注意：刪除後該員工將從名單與排班表中移除，並同步至雲端。`);
-      if (!confirmed) return;
-
+      if (!confirm(`確定要刪除員工「${emp}」嗎？`)) return;
+      const btn = document.getElementById("btnDeleteEmp");
       btn.disabled = true;
-      btn.textContent = "刪除中...";
-
       try {
         cloudState.employees = cloudState.employees.filter(item => item !== emp);
-
-        // 同步清理各月份排班表中的該員工資料
-        if (cloudState.schedules && typeof cloudState.schedules === "object") {
-          Object.keys(cloudState.schedules).forEach(ym => {
-            if (cloudState.schedules[ym] && Object.prototype.hasOwnProperty.call(cloudState.schedules[ym], emp)) {
-              delete cloudState.schedules[ym][emp];
-            }
-          });
-        }
-
-        appendLog({
-          emp,
-          category: "− 刪除員工 / Hapus Karyawan",
-          detail: "已從人員名單移除",
-          reason: "-"
+        Object.keys(cloudState.schedules || {}).forEach(ym => {
+          if (cloudState.schedules[ym] && Object.prototype.hasOwnProperty.call(cloudState.schedules[ym], emp)) {
+            delete cloudState.schedules[ym][emp];
+          }
         });
-
+        appendLog({ emp, category: "− 刪除員工", detail: "已從名單移除", reason: "-" });
         renderEmployeeDropdown("");
         renderScheduleTable();
         renderLogsTable();
-        if (currentMode === "reschedule") {
-          renderOriginalScheduledChips();
-        }
+        if (currentMode === "reschedule") renderOriginalScheduledChips();
         await pushToCloud();
-        showEmpFeedback(`✓ 已刪除員工「${emp}」並同步至雲端 / Karyawan "${emp}" dihapus.`, "success");
+        showEmpFeedback(`✓ 已刪除員工「${emp}」`, "success");
       } catch (err) {
-        console.error(err);
-        showEmpFeedback("刪除失敗 / Gagal menghapus: " + err.message, "error");
+        showEmpFeedback("刪除失敗: " + err.message, "error");
       } finally {
         btn.disabled = false;
-        btn.textContent = "− 刪除員工 / Hapus";
       }
     };
 
     window.setLeaveMode = function (mode) {
       currentMode = mode;
-      const modes = [
-        { key: "scheduled", btn: "modeBtnScheduled", sec: "scheduledSection" },
-        { key: "emergency", btn: "modeBtnEmergency", sec: "emergencySection" },
-        { key: "reschedule", btn: "modeBtnReschedule", sec: "rescheduleSection" }
+      const map = [
+        ["scheduled", "modeBtnScheduled", "scheduledSection"],
+        ["emergency", "modeBtnEmergency", "emergencySection"],
+        ["reschedule", "modeBtnReschedule", "rescheduleSection"]
       ];
-      modes.forEach(m => {
-        const btnEl = document.getElementById(m.btn);
-        const secEl = document.getElementById(m.sec);
-        if (m.key === mode) {
-          btnEl.className = "p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-left transition cursor-pointer";
-          secEl.classList.remove("hidden");
-        } else {
-          btnEl.className = "p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-left transition cursor-pointer";
-          secEl.classList.add("hidden");
-        }
+      map.forEach(([key, btnId, secId]) => {
+        const active = key === mode;
+        document.getElementById(btnId).className = active
+          ? "p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-900 text-left transition cursor-pointer"
+          : "p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-600 hover:border-slate-300 text-left transition cursor-pointer";
+        document.getElementById(secId).classList.toggle("hidden", !active);
       });
-
-      if (mode === "reschedule") {
-        renderOriginalScheduledChips();
-      }
+      if (mode === "reschedule") renderOriginalScheduledChips();
     };
+
+    window.clearSelectedDates = function () {
+      selectedDates.clear();
+      renderCalendarGrid();
+    };
+
+    function updateSelectedSummary() {
+      const arr = Array.from(selectedDates).sort();
+      document.getElementById("selectedDatesSummary").innerHTML =
+        `已選日期 / Tanggal terpilih: <span class="font-semibold text-slate-800">${arr.length ? arr.join(", ") : "無 / Belum ada"}</span>`;
+    }
 
     window.renderCalendarGrid = function () {
       const ym = document.getElementById("scheduledMonth").value;
       const grid = document.getElementById("calendarGrid");
       grid.innerHTML = "";
-      selectedDates.clear();
       updateSelectedSummary();
-
       if (!ym) return;
+
       const [year, month] = ym.split("-").map(Number);
       const firstDayWeekday = new Date(year, month - 1, 1).getDay();
       const daysInMonth = new Date(year, month, 0).getDate();
 
-      for (let i = 0; i < firstDayWeekday; i++) {
-        grid.appendChild(document.createElement("div"));
-      }
+      for (let i = 0; i < firstDayWeekday; i++) grid.appendChild(document.createElement("div"));
 
       for (let d = 1; d <= daysInMonth; d++) {
-        const mm = String(month).padStart(2, "0");
-        const dd = String(d).padStart(2, "0");
-        const dateStr = `${year}-${mm}-${dd}`;
+        const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const isSel = selectedDates.has(dateStr);
         const btn = document.createElement("button");
         btn.type = "button";
         btn.textContent = d;
-        btn.className = "py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition cursor-pointer";
+        btn.className = isSel
+          ? "py-3 rounded-xl border-2 border-teal-600 bg-teal-600 text-white text-sm font-bold transition cursor-pointer"
+          : "py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition cursor-pointer";
         btn.onclick = () => {
-          if (selectedDates.has(dateStr)) {
-            selectedDates.delete(dateStr);
-            btn.className = "py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-sm font-semibold text-slate-700 transition cursor-pointer";
-          } else {
-            selectedDates.add(dateStr);
-            btn.className = "py-3 rounded-xl border border-teal-600 bg-teal-600 text-white text-sm font-bold shadow-sm transition cursor-pointer";
-          }
-          updateSelectedSummary();
+          if (selectedDates.has(dateStr)) selectedDates.delete(dateStr);
+          else selectedDates.add(dateStr);
+          renderCalendarGrid();
         };
         grid.appendChild(btn);
       }
     };
 
-    window.clearSelectedDates = function () {
-      renderCalendarGrid();
-    };
-
-    function updateSelectedSummary() {
-      const summary = document.getElementById("selectedDatesSummary");
-      const sorted = Array.from(selectedDates).sort();
-      if (sorted.length === 0) {
-        summary.innerHTML = '已選日期 / Tanggal terpilih: <span class="font-semibold text-slate-800">無 / Belum ada</span>';
-      } else {
-        summary.innerHTML = `已選 ${sorted.length} 天 / Terpilih ${sorted.length} hari: <span class="font-semibold text-teal-700">${sorted.join(", ")}</span>`;
-      }
-    }
-
     window.renderOriginalScheduledChips = function () {
-      const ym = document.getElementById("rescheduleMonth").value;
       const emp = document.getElementById("employeeSelect").value;
-      const container = document.getElementById("originalScheduledChips");
-      container.innerHTML = "";
+      const ym = document.getElementById("rescheduleMonth").value;
+      const box = document.getElementById("originalScheduledChips");
+      box.innerHTML = "";
+      if (!emp || !ym) return;
 
-      if (!emp) {
-        container.innerHTML = '<span class="text-xs text-slate-400">請先在上方選擇員工姓名，系統會自動列出該月已排休日期</span>';
+      const empRec = (cloudState.schedules[ym] || {})[emp] || {};
+      const days = Object.keys(empRec).filter(d => empRec[d]?.scheduled).sort((a, b) => Number(a) - Number(b));
+      if (!days.length) {
+        box.innerHTML = '<span class="text-xs text-slate-400">該月尚無已排休紀錄</span>';
         return;
       }
-
-      const monthRecs = cloudState.schedules[ym] || {};
-      const empDaysObj = monthRecs[emp] || {};
-      const scheduledDays = Object.keys(empDaysObj)
-        .filter(d => empDaysObj[d]?.scheduled)
-        .map(Number)
-        .sort((a, b) => a - b);
-
-      if (scheduledDays.length === 0) {
-        container.innerHTML = `<span class="text-xs text-slate-500">該員工在 ${ym} 尚無系統登記之排休紀錄（亦可直接於下方日曆選擇日期）</span>`;
-        return;
-      }
-
-      const hint = document.createElement("span");
-      hint.className = "text-xs text-slate-500 self-center mr-1";
-      hint.textContent = "快速點選原排休日：";
-      container.appendChild(hint);
-
-      scheduledDays.forEach(d => {
-        const dd = String(d).padStart(2, "0");
-        const fullDate = `${ym}-${dd}`;
+      days.forEach(d => {
+        const dateStr = `${ym}-${String(d).padStart(2, "0")}`;
         const chip = document.createElement("button");
         chip.type = "button";
-        chip.textContent = `${ym.split("-")[1]}/${d} ●`;
-        chip.className = "px-2.5 py-1 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-300 hover:bg-teal-600 hover:text-white transition cursor-pointer";
-        chip.onclick = () => {
-          document.getElementById("rescheduleOldDate").value = fullDate;
-        };
-        container.appendChild(chip);
+        chip.textContent = dateStr;
+        chip.className = "px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold cursor-pointer";
+        chip.onclick = () => { document.getElementById("rescheduleOldDate").value = dateStr; };
+        box.appendChild(chip);
       });
     };
-
-    function showFormFeedback(msg, type) {
-      const el = document.getElementById("formFeedback");
-      el.textContent = msg;
-      el.classList.remove("hidden", "bg-emerald-50", "text-emerald-800", "border-emerald-200", "bg-red-50", "text-red-800", "border-red-200");
-      if (type === "success") {
-        el.classList.add("bg-emerald-50", "text-emerald-800", "border", "border-emerald-200");
-      } else {
-        el.classList.add("bg-red-50", "text-red-800", "border", "border-red-200");
-      }
-    }
-
-    function appendLog(logData) {
-      const now = new Date();
-      const timeStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")} ${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
-      cloudState.logs.unshift({
-        id: "log_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-        ...logData,
-        timeStr
-      });
-      if (cloudState.logs.length > 200) {
-        cloudState.logs = cloudState.logs.slice(0, 200);
-      }
-    }
 
     window.submitLeaveForm = async function () {
       const emp = document.getElementById("employeeSelect").value;
-      if (!emp) {
-        showFormFeedback("請先選擇員工姓名 / Silakan pilih nama karyawan.", "error");
-        return;
-      }
+      if (!emp) return showFormFeedback("請先選擇員工姓名", "error");
 
       const btn = document.getElementById("submitBtn");
       btn.disabled = true;
 
       try {
         if (currentMode === "scheduled") {
-          if (selectedDates.size === 0) {
-            showFormFeedback("請至少點選一天排休日期 / Pilih minimal satu tanggal cuti.", "error");
-            btn.disabled = false;
-            return;
-          }
-          const sortedDates = Array.from(selectedDates).sort();
-          sortedDates.forEach(dateStr => {
-            const [y, m, d] = dateStr.split("-");
-            const ym = `${y}-${m}`;
-            const day = String(Number(d));
-            const records = ensureMonthRecords(ym);
-            const cell = ensureCell(records, emp, day);
+          const arr = Array.from(selectedDates).sort();
+          if (!arr.length) return showFormFeedback("請至少點選一天排休日期", "error");
+          arr.forEach(dateStr => {
+            const [ym, dayStr] = [dateStr.slice(0, 7), String(Number(dateStr.slice(8, 10)))];
+            const cell = ensureCell(ensureMonthRecords(ym), emp, dayStr);
             cell.scheduled = true;
             if (!cell.actual) cell.actual = "●";
           });
-
-          appendLog({
-            emp,
-            category: "正常排休 / Terjadwal",
-            detail: sortedDates.join(", "),
-            reason: "-"
-          });
-
-          await pushToCloud();
-          const targetYm = document.getElementById("scheduledMonth").value;
-          document.getElementById("scheduleMonth").value = targetYm;
+          appendLog({ emp, category: "● 正常排休", detail: arr.join(", "), reason: "預排休假" });
+          selectedDates.clear();
           renderCalendarGrid();
-          renderScheduleTable();
-          renderLogsTable();
-          showFormFeedback(`已成功登記 ${emp} 的正常排休 (${sortedDates.length} 天) 並同步雲端！`, "success");
-
         } else if (currentMode === "emergency") {
-          const icon = document.getElementById("emergencyType").value;
+          const symbol = document.getElementById("emergencyType").value;
           const dateStr = document.getElementById("emergencyDate").value;
-          const reason = document.getElementById("emergencyReason").value.trim() || "-";
-          if (!dateStr) {
-            showFormFeedback("請選擇請假日期 / Silakan pilih tanggal cuti.", "error");
-            btn.disabled = false;
-            return;
-          }
-
-          const typeLabelMap = {
-            "■": "■ 事假 / Cuti Pribadi",
-            "▲": "▲ 病假 / Cuti Sakit",
-            "★": "★ 公假或特休 / Dinas & Tahunan"
-          };
-
-          const [y, m, d] = dateStr.split("-");
-          const ym = `${y}-${m}`;
-          const day = String(Number(d));
-          const records = ensureMonthRecords(ym);
-          const cell = ensureCell(records, emp, day);
-          cell.actual = icon;
-
-          appendLog({
-            emp,
-            category: typeLabelMap[icon] || "臨時休假",
-            detail: dateStr,
-            reason
-          });
-
-          await pushToCloud();
-          document.getElementById("scheduleMonth").value = ym;
+          const reason = document.getElementById("emergencyReason").value.trim();
+          if (!dateStr) return showFormFeedback("請填寫請假日期", "error");
+          const [ym, dayStr] = [dateStr.slice(0, 7), String(Number(dateStr.slice(8, 10)))];
+          const cell = ensureCell(ensureMonthRecords(ym), emp, dayStr);
+          cell.actual = symbol;
+          appendLog({ emp, category: `${symbol} 臨時休假`, detail: dateStr, reason });
           document.getElementById("emergencyReason").value = "";
-          renderScheduleTable();
-          renderLogsTable();
-          showFormFeedback(`已成功登記 ${emp} 的臨時休假 (${dateStr}) 並同步雲端！`, "success");
-
-        } else if (currentMode === "reschedule") {
+        } else {
           const oldDate = document.getElementById("rescheduleOldDate").value;
           const newDate = document.getElementById("rescheduleNewDate").value;
-          const reason = document.getElementById("rescheduleReason").value.trim() || "-";
-
-          if (!oldDate || !newDate) {
-            showFormFeedback("請同時選擇「原排休日期」與「改休的新日期」 / Pilih tanggal awal dan pengganti.", "error");
-            btn.disabled = false;
-            return;
-          }
-          if (oldDate === newDate) {
-            showFormFeedback("原排休日期與新日期不可相同 / Tanggal awal dan pengganti tidak boleh sama.", "error");
-            btn.disabled = false;
-            return;
-          }
-
-          const [oy, om, od] = oldDate.split("-");
-          const oldYm = `${oy}-${om}`;
-          const oldDay = String(Number(od));
-
-          const [ny, nm, nd] = newDate.split("-");
-          const newYm = `${ny}-${nm}`;
-          const newDay = String(Number(nd));
-
-          const oldRecords = ensureMonthRecords(oldYm);
-          const oldCell = ensureCell(oldRecords, emp, oldDay);
+          const reason = document.getElementById("rescheduleReason").value.trim();
+          if (!oldDate || !newDate) return showFormFeedback("請填寫原排休與新改休日期", "error");
+          const [oldYm, oldDay] = [oldDate.slice(0, 7), String(Number(oldDate.slice(8, 10)))];
+          const [newYm, newDay] = [newDate.slice(0, 7), String(Number(newDate.slice(8, 10)))];
+          const oldCell = ensureCell(ensureMonthRecords(oldYm), emp, oldDay);
           oldCell.scheduled = false;
           oldCell.actual = "";
-
-          const newRecords = ensureMonthRecords(newYm);
-          const newCell = ensureCell(newRecords, emp, newDay);
+          const newCell = ensureCell(ensureMonthRecords(newYm), emp, newDay);
           newCell.scheduled = true;
           newCell.actual = "●";
-
-          appendLog({
-            emp,
-            category: "⇄ 更改排休 / Ubah Jadwal",
-            detail: `原 ${oldDate} ➔ 改休 ${newDate}`,
-            reason
-          });
-
-          await pushToCloud();
-          document.getElementById("scheduleMonth").value = newYm;
-          document.getElementById("rescheduleOldDate").value = "";
-          document.getElementById("rescheduleNewDate").value = "";
+          appendLog({ emp, category: "⇄ 更改原排休", detail: `${oldDate} → ${newDate}`, reason });
           document.getElementById("rescheduleReason").value = "";
-          renderScheduleTable();
-          renderLogsTable();
-          showFormFeedback(`已完成調休：${emp} 由 ${oldDate} 改休 ${newDate}，並同步至雲端！`, "success");
         }
+
+        renderScheduleTable();
+        renderLogsTable();
+        await pushToCloud();
+        showFormFeedback("✓ 送出成功並已同步至雲端！", "success");
       } catch (err) {
-        console.error(err);
-        showFormFeedback("送出失敗，請稍後再試 / Gagal mengirim: " + err.message, "error");
+        showFormFeedback("送出失敗: " + err.message, "error");
       } finally {
         btn.disabled = false;
       }
     };
 
-    function getIconColorClass(icon) {
-      if (icon === "▲") return "text-red-600 font-bold";
-      if (icon === "■") return "text-blue-600 font-bold";
-      if (icon === "★") return "text-amber-600 font-bold";
-      if (icon === "●") return "text-slate-900 font-bold";
-      return "text-slate-400";
+    function symbolColorClass(sym) {
+      if (sym === "▲") return "text-red-600 font-bold";
+      if (sym === "■") return "text-blue-600 font-bold";
+      if (sym === "★") return "text-amber-600 font-bold";
+      if (sym === "●") return "text-slate-900 font-bold";
+      return "text-slate-300";
     }
 
     window.renderScheduleTable = function () {
       const ym = document.getElementById("scheduleMonth").value || "2026-12";
-      const monthRecords = cloudState.schedules[ym] || {};
       const [year, month] = ym.split("-").map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
+      const records = cloudState.schedules[ym] || {};
       const table = document.getElementById("scheduleTable");
 
-      let html = '<thead><tr class="bg-teal-900 text-white">';
-      html += '<th class="sticky-header-1 bg-teal-900 border border-teal-800 px-3 py-2.5 min-w-[110px] w-[110px] text-left">姓名<br><span class="text-[11px] font-normal text-teal-200">Nama</span></th>';
-      html += '<th class="sticky-header-2 bg-teal-900 border border-teal-800 px-2.5 py-2.5 min-w-[115px] w-[115px] text-left">類別<br><span class="text-[11px] font-normal text-teal-200">Tipe</span></th>';
-
+      let thead = `<thead><tr class="bg-slate-800 text-white">
+        <th class="sticky-header-1 bg-slate-800 py-2.5 px-3 min-w-[110px] border-r border-slate-700">姓名 / Nama</th>
+        <th class="sticky-header-2 bg-slate-800 py-2.5 px-2 min-w-[90px] border-r border-slate-700">類別</th>`;
       for (let d = 1; d <= daysInMonth; d++) {
         const wd = new Date(year, month - 1, d).getDay();
-        const isWeekend = wd === 0 || wd === 6;
-        const bgClass = isWeekend ? "bg-teal-800 text-amber-200" : "bg-teal-900";
-        html += `<th class="${bgClass} border border-teal-800 px-2 py-2 min-w-[46px]">
-          <div class="font-bold text-sm">${d}</div>
-          <div class="text-[10px] font-normal opacity-85">${WEEKDAYS_ZH[wd]} ${WEEKDAYS_ID[wd]}</div>
+        const weekendCls = (wd === 0 || wd === 6) ? "bg-rose-900/80" : "";
+        thead += `<th class="py-2 px-1.5 min-w-[46px] border-r border-slate-700 ${weekendCls}">
+          <div>${d}</div><div class="text-[10px] opacity-80">${WEEKDAYS_ZH[wd]}/${WEEKDAYS_ID[wd]}</div>
         </th>`;
       }
-      html += '</tr></thead><tbody>';
+      thead += `</tr></thead>`;
 
+      let tbody = `<tbody class="divide-y divide-slate-200">`;
       cloudState.employees.forEach(emp => {
-        html += '<tr class="bg-white hover:bg-slate-50">';
-        html += `<td rowspan="2" class="sticky-col-1 bg-slate-50 border border-slate-200 px-3 py-2 font-bold text-slate-800 text-left align-middle">${emp}</td>`;
-        html += `<td class="sticky-col-2 bg-slate-50 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-slate-600 whitespace-nowrap">排休 <span class="block text-[10px] font-normal text-slate-400">Jadwal libur</span></td>`;
-
+        const empRec = records[emp] || {};
+        tbody += `<tr class="bg-white">
+          <td rowspan="2" class="sticky-col-1 bg-slate-50 font-bold text-slate-800 px-2.5 py-2 border-r border-slate-200 align-middle">${emp}</td>
+          <td class="sticky-col-2 bg-slate-50 text-xs text-slate-600 px-2 py-1.5 border-r border-slate-200 whitespace-nowrap">排休 Jadwal</td>`;
         for (let d = 1; d <= daysInMonth; d++) {
-          const cell = monthRecords[emp]?.[String(d)];
-          const mark = cell?.scheduled ? "●" : "";
-          html += `<td class="border border-slate-200 px-1 py-2 text-base text-slate-800">${mark}</td>`;
+          const hasSched = Boolean(empRec[String(d)]?.scheduled);
+          tbody += `<td class="border-r border-slate-100 py-1.5">${hasSched ? "●" : ""}</td>`;
         }
-        html += '</tr>';
-
-        html += '<tr class="bg-teal-50/30 hover:bg-teal-50/60">';
-        html += `<td class="sticky-col-2 bg-teal-50/80 border border-slate-200 px-2.5 py-2 text-left text-xs font-semibold text-teal-900 whitespace-nowrap">實休 <span class="block text-[10px] font-normal text-teal-600">Libur aktual</span></td>`;
-
+        tbody += `</tr><tr class="bg-white">
+          <td class="sticky-col-2 bg-teal-50/70 text-xs text-teal-900 font-semibold px-2 py-1.5 border-r border-slate-200 whitespace-nowrap">實休 Aktual</td>`;
         for (let d = 1; d <= daysInMonth; d++) {
-          const cell = monthRecords[emp]?.[String(d)];
-          const actual = cell?.actual || "";
-          const colorCls = getIconColorClass(actual);
-          const safeEmp = emp.replace(/'/g, "\\'");
-          html += `<td onclick="openEditModal('${ym}', '${safeEmp}', '${d}')"
-            title="點擊手動編輯 / Klik untuk edit"
-            class="border border-slate-200 px-1 py-2 text-base cursor-pointer select-none hover:bg-teal-100/80 transition ${colorCls}">${actual}</td>`;
+          const actual = empRec[String(d)]?.actual || "";
+          tbody += `<td onclick="openEditModal('${ym}', '${emp.replace(/'/g, "\\'")}', ${d})"
+            class="border-r border-slate-100 py-1.5 hover:bg-amber-100/70 cursor-pointer ${symbolColorClass(actual)}">${actual}</td>`;
         }
-        html += '</tr>';
+        tbody += `</tr>`;
       });
-
-      html += '</tbody>';
-      table.innerHTML = html;
+      tbody += `</tbody>`;
+      table.innerHTML = thead + tbody;
     };
 
     window.openEditModal = function (ym, emp, day) {
+      const current = cloudState.schedules[ym]?.[emp]?.[String(day)]?.actual || "";
       editingTarget = { ym, emp, day };
-      document.getElementById("editModalSubtitle").textContent = `${emp} — ${ym}-${String(day).padStart(2, "0")}`;
+      document.getElementById("editModalSubtitle").textContent = `${emp}｜${ym}-${String(day).padStart(2, "0")}（目前：${current || "空白"}）`;
       document.getElementById("editCellModal").classList.remove("hidden");
     };
 
@@ -966,109 +737,76 @@ Yakin ingin menghapus karyawan "${emp}"?
       document.getElementById("editCellModal").classList.add("hidden");
     };
 
-    window.applyCellEdit = async function (newIcon) {
+    window.applyCellEdit = async function (symbol) {
       if (!editingTarget) return;
       const { ym, emp, day } = editingTarget;
+      const cell = ensureCell(ensureMonthRecords(ym), emp, String(day));
+      cell.actual = symbol;
+      appendLog({ emp, category: "✎ 手動修改實休", detail: `${ym}-${String(day).padStart(2, "0")}`, reason: `改為 ${symbol || "空白"}` });
       closeEditModal();
-      try {
-        const records = ensureMonthRecords(ym);
-        const cell = ensureCell(records, emp, day);
-        cell.actual = newIcon;
-        renderScheduleTable();
-        await pushToCloud();
-      } catch (err) {
-        console.error("手動更新實休失敗:", err);
-      }
+      renderScheduleTable();
+      renderLogsTable();
+      await pushToCloud();
     };
 
     function renderLogsTable() {
       const tbody = document.getElementById("logsTableBody");
-      const badge = document.getElementById("logsCountBadge");
-      badge.textContent = `${cloudState.logs.length} 筆`;
-
-      if (cloudState.logs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無紀錄 / Belum ada riwayat</td></tr>';
+      document.getElementById("logsCountBadge").textContent = `${cloudState.logs.length} 筆`;
+      if (!cloudState.logs.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-6 text-center text-slate-400">尚無紀錄</td></tr>';
         return;
       }
-
-      tbody.innerHTML = cloudState.logs.map(item => `
-        <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-3 text-slate-500 whitespace-nowrap">${item.timeStr || "-"}</td>
-          <td class="py-2.5 px-3 font-bold text-slate-800 whitespace-nowrap">${item.emp || "-"}</td>
-          <td class="py-2.5 px-3 whitespace-nowrap">
-            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${item.category || "-"}</span>
-          </td>
-          <td class="py-2.5 px-3 font-medium text-teal-800">${item.detail || "-"}</td>
-          <td class="py-2.5 px-3 text-slate-600">${item.reason || "-"}</td>
-          <td class="py-2.5 px-3 text-right">
-            <button type="button" onclick="deleteLogItem('${item.id}')"
-              class="text-xs text-red-500 hover:text-red-700 hover:underline font-medium cursor-pointer">
-              刪除 / Hapus
-            </button>
+      tbody.innerHTML = cloudState.logs.slice(0, 50).map((log, idx) => `
+        <tr>
+          <td class="py-2 px-3 whitespace-nowrap text-xs text-slate-500">${log.time || ""}</td>
+          <td class="py-2 px-3 font-semibold">${log.emp || ""}</td>
+          <td class="py-2 px-3 whitespace-nowrap">${log.category || ""}</td>
+          <td class="py-2 px-3">${log.detail || ""}</td>
+          <td class="py-2 px-3 text-slate-600">${log.reason || "-"}</td>
+          <td class="py-2 px-3 text-right">
+            <button type="button" onclick="deleteLog(${idx})" class="text-xs text-red-600 hover:underline cursor-pointer">刪除</button>
           </td>
         </tr>
       `).join("");
     }
 
-    window.deleteLogItem = async function (logId) {
-      if (!logId) return;
-      try {
-        cloudState.logs = cloudState.logs.filter(item => item.id !== logId);
-        renderLogsTable();
-        await pushToCloud();
-      } catch (err) {
-        console.error("刪除紀錄失敗:", err);
-      }
+    window.deleteLog = async function (idx) {
+      cloudState.logs.splice(idx, 1);
+      renderLogsTable();
+      await pushToCloud();
     };
 
     window.exportCSV = function () {
       const ym = document.getElementById("scheduleMonth").value || "2026-12";
-      const monthRecords = cloudState.schedules[ym] || {};
       const [year, month] = ym.split("-").map(Number);
       const daysInMonth = new Date(year, month, 0).getDate();
+      const records = cloudState.schedules[ym] || {};
 
-      let rows = [];
-      let header = ["員工姓名 / Nama", "類別 / Tipe"];
-      for (let d = 1; d <= daysInMonth; d++) header.push(`${month}/${d}`);
-      rows.push(header.join(","));
+      const header = ["姓名", "類別", ...Array.from({ length: daysInMonth }, (_, i) => `${month}/${i + 1}`)];
+      const rows = [header];
 
       cloudState.employees.forEach(emp => {
-        let rowSched = [`"${emp}"`, `"排休 Jadwal libur"`];
-        let rowActual = [`"${emp}"`, `"實休 Libur aktual"`];
-        for (let d = 1; d <= daysInMonth; d++) {
-          const cell = monthRecords[emp]?.[String(d)];
-          rowSched.push(cell?.scheduled ? "●" : "");
-          rowActual.push(cell?.actual || "");
-        }
-        rows.push(rowSched.join(","));
-        rows.push(rowActual.join(","));
+        const empRec = records[emp] || {};
+        rows.push([emp, "排休", ...Array.from({ length: daysInMonth }, (_, i) => empRec[String(i + 1)]?.scheduled ? "●" : "")]);
+        rows.push([emp, "實休", ...Array.from({ length: daysInMonth }, (_, i) => empRec[String(i + 1)]?.actual || "")]);
       });
 
-      const csvContent = "﻿" + rows.join("\n");
-      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const csv = "\uFEFF" + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `濱江工務所_員工休假總表_${ym}.csv`;
-      document.body.appendChild(a);
+      a.download = `濱江工務所-休假表-${ym}.csv`;
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
     };
 
-    window.pullFromCloud = pullFromCloud;
-
-    window.addEventListener("DOMContentLoaded", function () {
-      renderEmployeeDropdown();
-      renderCalendarGrid();
-      renderScheduleTable();
-      renderLogsTable();
-      pullFromCloud(false);
-
-      setInterval(() => {
-        pullFromCloud(false);
-      }, 20000);
-    });
+    // 初始化
+    renderEmployeeDropdown();
+    renderCalendarGrid();
+    renderScheduleTable();
+    renderLogsTable();
+    pullFromCloud(false);
   </script>
 </body>
 </html>
